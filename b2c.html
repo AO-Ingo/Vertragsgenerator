@@ -383,7 +383,8 @@
     </div>
     <div class="field-group">
       <div><label><div class="lbl">Inbetriebnahme-Datum <span class="opt">(optional)</span></div><input type="date" id="inbetriebnahme"></label><div class="wie-kunde-wrap" style="margin-top:6px"><input type="checkbox" id="inbAusstehend" onchange="toggleInbAusstehend()"><label for="inbAusstehend">ausstehend</label></div></div>
-      <label><div class="lbl">Vertragslaufzeit in Jahren <span class="req">*</span></div><input type="number" id="laufzeit" value="2" min="1" max="10">
+      <label id="laufzeitWrap"><div class="lbl">Vertragslaufzeit in Jahren <span class="req">*</span></div><input type="number" id="laufzeit" value="2" min="1" max="10">
+        <div id="laufzeitHint" style="display:none;font-size:11px;margin-top:4px;color:var(--text-muted)"></div>
       </label>
     </div>
   </div>
@@ -506,6 +507,7 @@ const PROFILES = {
     "standortAdresse": "Vaihinger Straße 98B, 70567 Stuttgart",
     "geraet": "Mennekes Amtron Professional AC",
     "docxUrl": "https://raw.githubusercontent.com/AO-Ingo/Vertragsgenerator/main/Betreibervertrag_AO_GWG_Seepark_Vorlage.docx",
+    "laufzeitFest": {"wert": "1.5", "text": "18 Monate – fest im Vertrag"},
     "artikel": [
       {
         "id": "520234000003573017",
@@ -522,6 +524,7 @@ const PROFILES = {
     "standortAdresse": "Vaihinger Straße 122, 70567 Stuttgart",
     "geraet": "Mennekes Amtron Professional AC",
     "docxUrl": "https://raw.githubusercontent.com/AO-Ingo/Vertragsgenerator/main/Betreibervertrag_AO_GWG_Seepark_Vorlage.docx",
+    "laufzeitFest": {"wert": "1.5", "text": "18 Monate – fest im Vertrag"},
     "artikel": [
       {
         "id": "520234000003573017",
@@ -538,6 +541,7 @@ const PROFILES = {
     "standortAdresse": "Nelly-Sachs-Str. 20, 73760 Ostfildern",
     "geraet": "Mennekes Amtron Professional AC",
     "docxUrl": "https://raw.githubusercontent.com/AO-Ingo/Vertragsgenerator/main/Betreibervertrag_AO_GWG_Seepark_Vorlage.docx",
+    "laufzeitFest": {"wert": "1.5", "text": "18 Monate – fest im Vertrag"},
     "artikel": [
       {
         "id": "520234000003573017",
@@ -686,6 +690,28 @@ const SONSTIGES_ARTIKEL = [
   }
 ];
 
+// ── FESTE LAUFZEIT ──
+// Profile mit "laufzeitFest" haben die Laufzeit fest im Vertragstext (z.B. GWG: 18 Monate).
+// Das Feld wird dann ausgegraut; an Make geht der Wert in Jahren (1.5).
+function setLaufzeitFest(fest) {
+  const inp = document.getElementById('laufzeit');
+  const wrap = document.getElementById('laufzeitWrap');
+  const hint = document.getElementById('laufzeitHint');
+  if (!inp) return;
+  if (fest) {
+    inp.value = fest.wert;
+    inp.readOnly = true;
+    inp.dataset.fest = '1';
+    if (wrap) { wrap.style.opacity = '0.5'; wrap.style.pointerEvents = 'none'; }
+    if (hint) { hint.textContent = fest.text; hint.style.display = ''; }
+  } else {
+    if (inp.dataset.fest) { inp.value = inp.defaultValue || '2'; delete inp.dataset.fest; }
+    inp.readOnly = false;
+    if (wrap) { wrap.style.opacity = '1'; wrap.style.pointerEvents = ''; }
+    if (hint) { hint.textContent = ''; hint.style.display = 'none'; }
+  }
+}
+
 // ── PROFIL ANWENDEN ──
 function applyProfile(forceKey) {
   const key = forceKey || document.getElementById('profileSelect').value;
@@ -703,6 +729,7 @@ function applyProfile(forceKey) {
     document.getElementById('standortAdresse').readOnly = false;
     document.getElementById('geraet').readOnly = false;
     renderArtikel(SONSTIGES_ARTIKEL);
+    setLaufzeitFest(null);
     document.getElementById('btnVertragDocx') && (document.getElementById('btnVertragDocx').disabled = true);
     document.getElementById('dlSection').style.display = 'none';
     return;
@@ -740,6 +767,9 @@ function applyProfile(forceKey) {
 
   // Artikel
   renderArtikel(p.artikel || []);
+
+  // Laufzeit: bei Profilen mit fester Laufzeit im Vertrag ausgrauen
+  setLaufzeitFest(p.laufzeitFest);
 
   // Vertrag-Button
   const _btnV = document.getElementById('btnVertragDocx');
