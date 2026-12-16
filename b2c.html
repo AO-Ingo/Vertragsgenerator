@@ -411,7 +411,7 @@
   <!-- Buttons -->
   <div id="sectionMake" class="btn-row" style="margin-bottom:8px">
     <button id="btnMake" class="btn-action btn-primary" onclick="b2cSenden()"><span>✉</span><span>Angebot erzeugen (über Make)</span></button>
-    <button id="btnVertragDocx" class="btn-action btn-secondary" onclick="b2cVertrag()" disabled><span>⬇</span><span>Vertrag erzeugen (.docx)</span></button>
+    <button id="btnVertragDocx" class="btn-action btn-secondary" onclick="b2cVertrag()" disabled><span>⬇</span><span>Vertrag direkt und ohne Angebotsnummer erzeugen (.docx)</span></button>
   </div>
   <div id="makeSts" class="sts" style="margin-bottom:4px"></div>
 
@@ -795,6 +795,7 @@ function applyProfile(forceKey) {
   if (vertragBtn) {
     vertragBtn.disabled = nioMode ? false : !p.docxUrl;
     vertragBtn.setAttribute('onclick', nioMode ? 'b2cNioVertrag()' : 'b2cVertrag()');
+    vertragBtn.innerHTML = '<span>⬇</span><span>' + (nioMode ? 'Vertrag erzeugen (.docx)' : 'Vertrag direkt und ohne Angebotsnummer erzeugen (.docx)') + '</span>';
   }
 
   // Schritt 2+3: gesperrt anzeigen bei Nio
